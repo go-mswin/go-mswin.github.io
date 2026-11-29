@@ -43,6 +43,13 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
   result = "Display and window capture as borrowed BGRA frames, allocation-free per frame. Two backends behind one API: DXGI Desktop Duplication where it is available, GDI <code>BitBlt</code> everywhere else and for occluded windows through <code>PrintWindow(PW_RENDERFULLCONTENT)</code>."
   note = "Its proof record is checkable rather than asserted: a GDI capture and a duplication capture each matched QEMU's own independent <code>screendump</code> of the framebuffer in <strong>0 of 480000 pixels</strong>, and CI re-runs the comparison so the record cannot drift from the files. What it has NOT proven — the GPU duplication path, a real 4K read-back, multi-monitor — is listed just as plainly."
 [[params.repos]]
+  name = "sessionwatch"
+  role = "extension"
+  reach = "WTSRegisterSessionNotification + RegisterSuspendResumeNotification, through go-mswin/win32"
+  gomod = true
+  result = "Tells a program when the Windows session locks or unlocks, the machine sleeps or resumes, or the session ends: <code>Watch(ctx)</code> returns a channel of five events. Elsewhere it returns <code>ErrUnsupported</code>."
+  note = "Tested on a Windows runner with the real window and both real subscriptions; the system sending the messages on a real lock is not."
+[[params.repos]]
   name = "webauthn"
   role = "extension"
   reach = "webauthn.dll — the API browsers use, no cgo and no SDK"
