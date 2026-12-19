@@ -68,7 +68,7 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
   reach = "the Service Control Manager through golang.org/x/sys/windows, no cgo"
   gomod = true
   result = "Writes and manages Windows services: <code>Run</code> under the SCM (Ctrl+C in console mode), <code>Install</code> with a virtual account, a secure DACL and recovery actions, <code>Uninstall</code>, <code>Start</code>, <code>Stop</code>, <code>Status</code>, and a <code>slog.Handler</code> for the event log. Every input is validated and an SDDL that lets a non-administrator reconfigure, stop or delete the service is refused; start rights are left to the caller. A thin SCM layer: process supervision stays with the consumer."
-  note = "Nothing in it has yet run on a real Windows host: the Windows CI lane only reads (a missing service, SDDL samples, the adapter) and never creates a service. Restart of a handler that errors or panics may not happen until Windows has been rebooted, because the SCM flag it relies on takes effect at the next system start."
+  note = "No service has yet been created, started or deleted on a real Windows: the Windows CI lane only reads (a missing service, SDDL samples, the adapter) and writes one scratch registry key under HKCU. Restart of a handler that errors or panics may not happen until Windows has been rebooted, because the SCM flag it relies on takes effect at the next system start; since v0.2.0 the opt-in <code>CrashOnly</code> turns that restart off. <code>Uninstall</code> also removes an event source of the same name that <code>Install</code> found and adopted."
 [[params.repos]]
   name = "factors"
   role = "extension"
