@@ -60,15 +60,15 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
   role = "extension"
   reach = "raw HID reports to a FIDO key (CTAPHID), no cgo"
   gomod = true
-  result = "A raw HID transport for FIDO security keys: it moves the 64-byte CTAPHID reports to and from a key so that go-authn/fido can speak CTAP over it, and <code>fido.Open(ctx)</code> returns a ready <code>*authn.Key</code>. <strong>It works for an elevated process only</strong>, since Windows 1903 reserves the keys for its own WebAuthn service; <code>ErrNotElevated</code> says so. Use webauthn by default."
+  result = "A raw HID transport for FIDO security keys: it moves the 64-byte CTAPHID reports to and from a key so that go-authn/fido can speak CTAP over it, and <code>fido.Open(ctx)</code> returns a ready <code>*authn.Key</code>. <strong>It works for an elevated process only</strong>, since Windows 10 version 1903 Windows reserves the keys for its own WebAuthn service; <code>ErrNotElevated</code> says so. Use webauthn by default."
   note = "The struct layouts and the no-key enumeration run on a Windows runner; the hardware path has never run: opening a real key, the overlapped read and write, cancellation, and enumeration without elevation."
 [[params.repos]]
   name = "svc"
   role = "extension"
   reach = "the Service Control Manager through golang.org/x/sys/windows, no cgo"
   gomod = true
-  result = "Writes and manages Windows services: <code>Run</code> under the SCM (Ctrl+C in console mode), <code>Install</code> with a virtual account, a secure DACL and recovery actions, <code>Uninstall</code>, <code>Start</code>, <code>Stop</code>, <code>Status</code>, and a <code>slog.Handler</code> for the event log. Every input is validated and an SDDL that grants a non-administrator control of the service is refused. A thin SCM layer: process supervision stays with the consumer."
-  note = "Nothing in it has yet run on a real Windows host: the Windows CI lane only reads (a missing service, SDDL samples, the adapter) and never creates a service. Restart of a handler that errors may not happen until Windows has been rebooted, because the SCM flag it relies on takes effect at the next system start."
+  result = "Writes and manages Windows services: <code>Run</code> under the SCM (Ctrl+C in console mode), <code>Install</code> with a virtual account, a secure DACL and recovery actions, <code>Uninstall</code>, <code>Start</code>, <code>Stop</code>, <code>Status</code>, and a <code>slog.Handler</code> for the event log. Every input is validated and an SDDL that lets a non-administrator reconfigure, stop or delete the service is refused; start rights are left to the caller. A thin SCM layer: process supervision stays with the consumer."
+  note = "Nothing in it has yet run on a real Windows host: the Windows CI lane only reads (a missing service, SDDL samples, the adapter) and never creates a service. Restart of a handler that errors or panics may not happen until Windows has been rebooted, because the SCM flag it relies on takes effect at the next system start."
 [[params.repos]]
   name = "factors"
   role = "extension"
