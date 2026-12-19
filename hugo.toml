@@ -56,6 +56,20 @@ disableKinds = ["taxonomy", "term", "RSS", "sitemap", "404"]
   gomod = true
   result = "Asks Windows to authenticate somebody with a security key: <code>Assert</code> takes the relying-party id, a fresh challenge and the credentials to allow, and answers with what actually responded (<code>a.Transport</code> — \"usb\"). It is deliberately <strong>not</strong> a CTAP transport: since Windows 1903 raw FIDO HID needs elevation, so going through webauthn.dll is what lets an ordinary user log in at all. Since v0.5.0 it also carries the <code>hmac-secret</code> and <code>credProtect</code> extensions (used by theca for FIDO2 on Windows); the struct layouts are verified on Windows, a call against a real key is not."
 [[params.repos]]
+  name = "fido"
+  role = "extension"
+  reach = "raw HID reports to a FIDO key (CTAPHID), no cgo"
+  gomod = true
+  result = "A raw HID transport for FIDO security keys: it moves the 64-byte CTAPHID reports to and from a key so that go-authn/fido can speak CTAP over it, and <code>fido.Open(ctx)</code> returns a ready <code>*authn.Key</code>. <strong>It works for an elevated process only</strong>, since Windows 10 version 1903 Windows reserves the keys for its own WebAuthn service; <code>ErrNotElevated</code> says so. Use webauthn by default."
+  note = "The struct layouts and the no-key enumeration run on a Windows runner; the hardware path has never run: opening a real key, the overlapped read and write, cancellation, and enumeration without elevation."
+[[params.repos]]
+  name = "svc"
+  role = "extension"
+  reach = "the Service Control Manager through golang.org/x/sys/windows, no cgo"
+  gomod = true
+  result = "Writes and manages Windows services: <code>Run</code> under the SCM (Ctrl+C in console mode), <code>Install</code> with a virtual account, a secure DACL and recovery actions, <code>Uninstall</code>, <code>Start</code>, <code>Stop</code>, <code>Status</code>, and a <code>slog.Handler</code> for the event log. Every input is validated and an SDDL that lets a non-administrator reconfigure, stop or delete the service is refused; start rights are left to the caller. A thin SCM layer: process supervision stays with the consumer."
+  note = "Nothing in it has yet run on a real Windows host: the Windows CI lane only reads (a missing service, SDDL samples, the adapter) and never creates a service. Restart of a handler that errors or panics may not happen until Windows has been rebooted, because the SCM flag it relies on takes effect at the next system start."
+[[params.repos]]
   name = "factors"
   role = "extension"
   reach = "go-authn/mfa — an mfa.Factor a policy can ask for"
